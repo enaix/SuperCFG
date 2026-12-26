@@ -53,14 +53,26 @@ doBuildNTermTypesMap :: RulesDef -> [(NTermT, NTermT)]
 doBuildNTermTypesMap rules = concatMap (\x -> zip (fst x) (repeat $ snd x)) $ zip (map getRuleNTerms rules) (nterms rules)
 
 
+-- This implementation is inefficient, we could use a hashtable here
+
 -- Map a term to the list of types where it's present
 termTypesMap :: RulesDef -> Map TermT [NTermT]
 termTypesMap rules = Map.fromListWith (++) [(t, [nt]) | (t, nt) <- doBuildTermTypesMap rules]
 
 -- Map a nterm to the list of types where it's present
-ntermTypesMap :: RulesDef -> Map TermT [NTermT]
-ntermTypesMap rules = Map.fromListWith (++) [(t, [nt]) | (t, nt) <- doBuildNTermTypesMap rules]
+ntermTypesMap :: RulesDef -> Map NTermT [NTermT]
+ntermTypesMap rules = Map.fromListWith (++) [(n, [nt]) | (n, nt) <- doBuildNTermTypesMap rules]
 
 
 
 -- Build a primitive tokenizer
+
+-- ugly version
+tokenize :: Map TermT [NTermT] -> String -> Maybe [Token]
+tokenize m s = traverse step (fmap (TermT . (: [])) s) where
+  step x = do
+      nts <- Map.lookup x m
+      pure (Token (GTerm x) nts [])
+
+-- tokenize :: Map TermT [NTermT] -> String -> [Token]
+-- tokenize m s = fmap (TermT . (: [])) s >>= \x -> [Token (GTerm x) (fromJust $ Map.lookup x m) []]

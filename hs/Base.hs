@@ -32,7 +32,18 @@ type RulesDef = [Rule]
 
 
 
--- Helpers
+-- Token types --
+-----------------
+
+
+data TokenT = GTerm TermT | GNTerm NTermT
+
+data Token = Token {tok :: TokenT, types :: [NTermT], value :: String}
+
+
+-- Helpers --
+-------------
+
 
 -- Fold over a symbol, handlers must accept and return a symbolic type
 --        Term             NTerm            Unary       Binary          Rule
