@@ -37,12 +37,22 @@ type RulesDef = [Rule]
 
 
 data TokenT = GTerm TermT | GNTerm NTermT
+  deriving (Eq, Show)
 
 data Token = Token {tok :: TokenT, types :: [NTermT], value :: String}
+  deriving (Eq, Show)
 
 
 -- Helpers --
 -------------
+
+
+-- Compare Token type with a Symbol type. No Symbol existence check is performed
+tokCmp :: Token -> Symbol -> Bool
+tokCmp (Token (GTerm (TermT t)) _ _)   (Term (TermT s))   = (t == s)
+tokCmp (Token (GNTerm (NTermT t)) _ _) (NTerm (NTermT s)) = (t == s)
+tokCmp _ _ = False
+
 
 
 -- Fold over a symbol, handlers must accept and return a symbolic type
