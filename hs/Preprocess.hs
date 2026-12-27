@@ -1,4 +1,4 @@
--- | Various components needed by the parser
+-- | Various components needed by the parser. Check cfg/preprocess.h
 
 module Preprocess where
 

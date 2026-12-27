@@ -2,6 +2,8 @@
 
 module Base where
 
+import Data.Tree (Tree(..), drawTree)
+
 newtype TermT = TermT String
   -- We do not implement TermsRange yet
   deriving (Eq, Ord, Show)
@@ -30,6 +32,27 @@ type RulesDef = [Rule]
 
 -- This is enough for defining EBNFs!
 
+-- Helper functions:
+mkTerm :: String -> Symbol
+mkTerm s = Term (TermT s)
+
+mkNTerm :: String -> Symbol
+mkNTerm s = NTerm (NTermT s)
+
+mkOptional :: Symbol -> Symbol
+mkOptional s = Unary Optional s
+
+mkRepeat :: Symbol -> Symbol
+mkRepeat s = Unary Repeat s
+
+mkGroup :: Symbol -> Symbol
+mkGroup s = Unary Group s
+
+mkConcat :: Symbol -> Symbol -> Symbol
+mkConcat l r = Binary Concat l r
+
+mkAlter :: Symbol -> Symbol -> Symbol
+mkAlter l r = Binary Alter l r
 
 
 -- Token types --
@@ -42,6 +65,12 @@ data TokenT = GTerm TermT | GNTerm NTermT
 data Token = Token {tok :: TokenT, types :: [NTermT], value :: String}
   deriving (Eq, Show)
 
+
+-- AST --
+---------
+
+type AST = Tree Token
+type Stack = [AST]
 
 -- Helpers --
 -------------
@@ -77,3 +106,12 @@ doConcatify s                     = s
 -- Convert TermS "xyz" into Concat (TermS "x") (Concat (TermS "y") (TermS "z"))
 concatify :: RulesDef -> RulesDef
 concatify rules = map (\rule -> Define (lhs rule) (doConcatify . rhs $ rule)) rules
+
+
+-- print_ast :: AST -> IO ()
+-- print_ast = putStrLn . drawTree . fmap (show . tok)
+print_ast :: AST -> IO ()
+print_ast = putStrLn . drawTree . fmap label
+  where
+    label (Token (GTerm (TermT s)) _ _)   = show s
+    label (Token (GNTerm (NTermT s)) _ _) = s
