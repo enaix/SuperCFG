@@ -101,10 +101,10 @@ int main()
         });
 
         std::cout << "main() : elapsed (std::chrono overhead)" << std::endl
-                  << "  lexer : " << std::chrono::duration_cast<std::chrono::milliseconds>(*const_cast<std::chrono::steady_clock::time_point*>(&lex_end) -
-                                                                                          *const_cast<std::chrono::steady_clock::time_point*>(&lex_start)).count() << " ms" << std::endl
-        << "  sr(1) : " << std::chrono::duration_cast<std::chrono::milliseconds>(*const_cast<std::chrono::steady_clock::time_point*>(&p_end) -
-                                                                                *const_cast<std::chrono::steady_clock::time_point*>(&p_start)).count() << " ms" << std::endl;
+                  << "  lexer : " << std::chrono::duration_cast<std::chrono::nanoseconds>(*const_cast<std::chrono::steady_clock::time_point*>(&lex_end) -
+                                                                                          *const_cast<std::chrono::steady_clock::time_point*>(&lex_start)).count() << " ns" << std::endl
+        << "  sr(1) : " << std::chrono::duration_cast<std::chrono::nanoseconds>(*const_cast<std::chrono::steady_clock::time_point*>(&p_end) -
+                                                                                *const_cast<std::chrono::steady_clock::time_point*>(&p_start)).count() << " ns" << std::endl;
     }
 
 

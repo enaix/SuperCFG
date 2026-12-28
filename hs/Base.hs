@@ -1,15 +1,23 @@
 -- |Base type definitions
 
+-- Only needed for NFData for accurate execution time calculation. Comment out NFData derivations and uncomment the ones below to disable
+{-# LANGUAGE DeriveGeneric #-}
+{-# LANGUAGE DeriveAnyClass #-}
+
 module Base where
 
 import Data.Tree (Tree(..), drawTree)
+import Control.DeepSeq (NFData)
+import GHC.Generics (Generic)
 
 newtype TermT = TermT String
   -- We do not implement TermsRange yet
-  deriving (Eq, Ord, Show)
+  deriving (Eq, Ord, Show, Generic, NFData)
+--   deriving (Eq, Ord, Show)
 
 newtype NTermT = NTermT String
-  deriving (Eq, Ord, Show)
+  deriving (Eq, Ord, Show, Generic, NFData)
+--   deriving (Eq, Ord, Show)
 
 data UnaryOp = Optional | Repeat | Group
   deriving (Eq, Ord, Show)
@@ -60,10 +68,12 @@ mkAlter l r = Binary Alter l r
 
 
 data TokenT = GTerm TermT | GNTerm NTermT
-  deriving (Eq, Show)
+  deriving (Eq, Show, Generic, NFData)
+--   deriving (Eq, Ord, Show)
 
 data Token = Token {tok :: TokenT, types :: [NTermT], value :: String}
-  deriving (Eq, Show)
+  deriving (Eq, Show, Generic, NFData)
+--   deriving (Eq, Ord, Show)
 
 
 -- AST --

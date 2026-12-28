@@ -1,3 +1,7 @@
+-- Only needed for NFData for accurate execution time calculation. (Base.hs): Comment out NFData derivations and uncomment the ones below to disable
+{-# LANGUAGE DeriveGeneric #-}
+{-# LANGUAGE DeriveAnyClass #-}
+
 module Main where
 
 import Base
@@ -9,6 +13,7 @@ import GHC.Clock (getMonotonicTimeNSec)
 import Control.Exception (evaluate)
 import Control.Monad (unless)
 import Text.Printf (printf)
+import Control.DeepSeq (force)
 
 
 
@@ -64,7 +69,8 @@ main = loop
             Just tokens -> do
               start <- getMonotonicTimeNSec
 
-              ast <- evaluate $ run_parser digits root tokens
+              -- ast <- evaluate $ run_parser digits root tokens
+              ast <- evaluate $ force $ run_parser digits root tokens  -- NFData
 
               end <- getMonotonicTimeNSec
 
